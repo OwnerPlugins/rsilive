@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/OwnerPlugins/RSILive">
-    <img src="https://img.shields.io/badge/Version-1.0-blue.svg" alt="Version">
+    <img src="https://img.shields.io/badge/Version-1.4-blue.svg" alt="Version">
   </a>
 
   <a href="https://www.enigma2.net">
@@ -34,7 +34,9 @@
   </a>
 </p>
 
-A comprehensive plugin for Enigma2-based receivers to watch RSI Play TV content, including YouTube channels and live streams.
+A comprehensive plugin for Enigma2-based receivers to watch videos from the RSI YouTube channels.
+
+> **Note:** RSI La 1 and La 2 live TV cannot be played by this plugin. The official live streams are DRM protected and only available in Switzerland. Please use the official RSI app or [www.rsi.ch/play](https://www.rsi.ch/play).
 
 ---
 
@@ -42,7 +44,7 @@ A comprehensive plugin for Enigma2-based receivers to watch RSI Play TV content,
 
 ### Core Features
 - **YouTube Channel Browsing**: Browse and watch videos from RSI YouTube channels
-- **Live TV Support**: Watch RSI La 1 and La 2 live streams
+- **Live TV Info**: RSI La 1 and La 2 are listed, with a message explaining why they cannot be played (DRM)
 - **Background Video Loading**: Loads videos in batches (20 at a time) without blocking the UI
 - **Channel Categories**: Organized menu structure like the Kodi addon
 - **Infobar Overlay**: On-screen controls and video info with auto-hide
@@ -147,7 +149,7 @@ chmod +x /usr/bin/yt-dlp
 1. **Open the Plugin**: From the Extensions menu, select RSILive
 2. **Main Menu**: Choose between:
    - 📺 **YouTube Channels** - Browse RSI YouTube channels
-   - 📡 **Live TV** - Watch RSI La 1 and La 2 live streams
+   - 📡 **Live TV** - Information about RSI La 1 and La 2 (not playable, DRM protected)
 3. **Select a Channel**: Navigate to a channel and press OK
 4. **Browse Videos**: Videos load in batches (20 at a time)
 5. **Watch a Video**: Select a video and press OK to start playback
@@ -166,8 +168,8 @@ chmod +x /usr/bin/yt-dlp
 
 1. Select **Live TV** from the main menu
 2. Choose RSI La 1 or RSI La 2
-3. Stream starts automatically
-4. Press EXIT to return to the channel list
+3. A message explains that the channel is DRM protected and where to watch it
+4. Press OK or EXIT to return to the channel list
 
 ### Navigation Stack
 
@@ -188,7 +190,7 @@ chmod +x /usr/bin/yt-dlp
 ├── plugin.py                   # Plugin entry point
 ├── main.py                     # Main menu and navigation
 ├── player.py                   # Video player with infobar
-├── rsi_api.py                  # RSI API client (live streams)
+├── rsi_api.py                  # RSI live channel list
 ├── youtube_helper.py           # YouTube stream resolver (yt-dlp)
 ├── helpers.py                  # Utility functions
 ├── data/
@@ -285,7 +287,7 @@ To customize the skin, edit the corresponding XML file.
 | **Player crashes** | Try switching between GStreamer and Exteplayer3 in settings |
 | **Slow loading** | Reduce buffer size in settings |
 | **No audio** | Check audio track selection or reset audio in settings |
-| **Live TV not working** | URLs may change; update in `rsi_api.py` or open an issue |
+| **Live TV not working** | Not supported: the RSI live streams are DRM protected and only available in Switzerland |
 
 ### Debug Mode
 
@@ -314,6 +316,10 @@ Should return a video URL.
 ---
 
 ## 📝 Changelog
+
+### Unreleased
+- Live TV: removed the dead RSI La 1 and La 2 stream URLs
+- Live TV: show a message explaining the DRM protection instead of a black screen
 
 ### v1.0 (2026-06-26)
 - Initial release
@@ -370,7 +376,7 @@ Thanks! ❤️ 💞 💖 ❤️‍🔥 💗
 
 *Note: This plugin requires an Enigma2-based receiver (OpenPLi, OpenATV, etc.)*
 *YouTube playback requires yt-dlp installed on the system*
-*Live TV streams require internet connection and may be geoblocked*
+*RSI live TV is DRM protected and cannot be played by this plugin*
 *Some YouTube channels may have restrictions based on region*
 *UHD skin requires a 4K capable receiver with appropriate resolution*
 *Background loading may slow down on older receivers with limited RAM*

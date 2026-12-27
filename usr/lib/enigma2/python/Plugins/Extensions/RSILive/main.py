@@ -1,3 +1,4 @@
+from Screens.MessageBox import MessageBox
 from Screens.Screen import Screen
 from Components.ActionMap import ActionMap
 from Components.Label import Label
@@ -51,6 +52,14 @@ VERSION HISTORY:
 v1.0 - Initial release with resolution detection and skin loading
 #############################################################
 """
+
+
+DRM_MESSAGE = (
+    "{}\n\n"
+    "RSI live TV is DRM protected and only available in Switzerland, "
+    "so it cannot be played by this plugin.\n\n"
+    "Please use the official RSI app or www.rsi.ch/play"
+)
 
 
 class RsiMain(Screen):
@@ -132,6 +141,14 @@ class RsiMain(Screen):
             self.open_category(data["category"])
             return
 
+        # Live TV is DRM protected: explain it instead of opening the player
+        if data.get("type") == "drm":
+            self.session.open(
+                MessageBox,
+                DRM_MESSAGE.format(title),
+                MessageBox.TYPE_INFO)
+            return
+
         stream_url = data.get('stream_url', '')
 
         # If it's a YouTube channel (not a video), show video list
@@ -200,18 +217,12 @@ class RsiMain(Screen):
         print(f"[RSILive] Loaded {len(channels)} YouTube channels")
 
     def show_live_channels(self):
-        livestreams = self.api.get_livestreams()
-        channels = []
-        for name, url in livestreams.items():
-            channels.append({
-                'name': name,
-                'stream_url': url,
-                'country': 'Switzerland',
-                'language': 'Italian'
-            })
-        items = [(ch["name"], ch) for ch in channels]
+        items = [
+            (name, {'name': name, 'type': 'drm'})
+            for name in self.api.get_live_channels()
+        ]
         self.push_level(items, "Live TV")
-        print(f"[RSILive] Loaded {len(channels)} live channels")
+        print(f"[RSILive] Loaded {len(items)} live channels")
 
     def show_channel_videos(self, channel_data):
         """Load videos from YouTube channel with background threading"""

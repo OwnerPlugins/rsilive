@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-RSI Live API client - uses SRG SSR Integration Layer
+RSI live channel list (the live streams themselves are DRM protected)
 """
 
 """
@@ -48,11 +48,10 @@ class RSIApi:
     def __init__(self):
         print("[RSILive DEBUG] RSIApi __init__")
 
-    def get_livestreams(self):
-        print("[RSILive DEBUG] get_livestreams START")
-        streams = {
-            "RSI La 1": "https://rsilive1.akamaized.net/hls/live/2024605/rsila1/index.m3u8",
-            "RSI La 2": "https://rsilive2.akamaized.net/hls/live/2024606/rsila2/index.m3u8",
-        }
-        print("[RSILive DEBUG] Returning {} streams".format(len(streams)))
-        return streams
+    def get_live_channels(self):
+        """Return the RSI live TV channel names.
+
+        No stream URL is provided: RSI live TV is DRM protected and only
+        available in Switzerland, so it cannot be played by this plugin.
+        """
+        return ["RSI La 1", "RSI La 2"]
