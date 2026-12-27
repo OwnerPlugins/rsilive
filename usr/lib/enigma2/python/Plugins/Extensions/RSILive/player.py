@@ -21,9 +21,9 @@ from Screens.InfoBarGenerics import (
 )
 import time
 
-from .rsi_api import RSIApi
+from .rsi_api import RSIApi, RSIUnavailable
 from .youtube_helper import get_youtube_stream
-from .helpers import get_screen_resolution
+from .helpers import get_screen_resolution, has_serviceapp
 
 
 """
@@ -294,6 +294,7 @@ class RsiPlayer(
         self.current_index = current_index
         self.itemscount = len(self.channel_list)
         self.stream_running = False
+        self.stop_requested = False
         self.eof_count = 0
         self.last_eof_time = 0
         self.current_service = None
@@ -380,6 +381,19 @@ class RsiPlayer(
             'stream_url') or current_channel.get('url')
         channel_name = current_channel.get('name', 'RSI Channel')
 
+        # RSI programme: get a fresh URL right before playback
+        urn = current_channel.get('urn')
+        if urn:
+            try:
+                stream_url = self.api.resolve(urn)
+            except RSIUnavailable as e:
+                self.show_error_message("{}\n\n{}".format(channel_name, e))
+                return
+            except Exception as e:
+                print("[RSILive] RSI resolve error: {}".format(e))
+                self.show_error_message("RSI service not reachable")
+                return
+
         if not stream_url:
             print(
                 "[RSILive] No stream URL for channel {}".format(
@@ -413,10 +427,10 @@ class RsiPlayer(
 
         try:
             # Determine service type (like WorldCam)
-            if '.m3u8' in stream_url.lower():
-                service_type = 5001  # HLS
+            if '.m3u8' in stream_url.lower() and has_serviceapp():
+                service_type = 5001  # HLS, needs ServiceApp
             else:
-                service_type = 4097  # HTTP
+                service_type = 4097
 
             # Build service reference
             url_encoded = stream_url.replace(":", "%3a")
@@ -426,7 +440,11 @@ class RsiPlayer(
                 service_type, url_encoded, name_encoded)
             print("[RSILive DEBUG] Service ref: {}".format(ref_str[:200]))
 
-            sref = eServiceReference(ref_str)
+            if urn:
+                # Pass the URL as is: its token must not be unescaped
+                sref = eServiceReference(service_type, 0, stream_url)
+            else:
+                sref = eServiceReference(ref_str)
             sref.setName(channel_name)
 
             self.session.nav.playService(sref)
@@ -444,6 +462,7 @@ class RsiPlayer(
         """Stop the current stream"""
         if self.stream_running:
             self.stream_running = False
+            self.stop_requested = True
             try:
                 self.session.nav.stopService()
             except BaseException:
@@ -509,10 +528,16 @@ class RsiPlayer(
     def __serviceStarted(self):
         print("[RSILive] Playback started successfully")
         self.stream_running = True
+        self.stop_requested = False
 
     def __evEOF(self):
         """End of file reached"""
         print("[RSILive] End of stream (EOF)")
+
+        # An RSI programme that ends is over: do not restart it
+        if self.channel_list[self.current_index].get('urn'):
+            self.leave_player()
+            return
 
         current_time = time.time()
         if current_time - self.last_eof_time < 10:
@@ -533,6 +558,10 @@ class RsiPlayer(
     def __evStopped(self):
         print("[RSILive] Playback stopped")
         self.stream_running = False
+        # Our own stop (zapping, exit) must not close the player
+        if self.stop_requested:
+            self.stop_requested = False
+            return
         self.close()
 
     def cleanup(self):

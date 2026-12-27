@@ -1,8 +1,8 @@
 #!/bin/bash
 ## setup command=wget -q --no-check-certificate https://raw.githubusercontent.com/OwnerPlugins/rsilive/main/installer.sh -O - | /bin/bash
 
-version='1.4'
-changelog='\nAdd Live Upgrade\nFix screen'
+version='1.5'
+changelog='\nAdd RSI Programmes\nFix zapping'
 
 TMPPATH=/tmp/RSILive-install
 FILEPATH=/tmp/RSILive-main.tar.gz

@@ -105,6 +105,13 @@ def load_skin(screen_name):
         return None
 
 
+def has_serviceapp():
+    """True if ServiceApp is installed (needed for service type 5001)"""
+    plugins = os.path.dirname(os.path.dirname(PLUGIN_PATH))
+    return os.path.isdir(
+        os.path.join(plugins, "SystemPlugins", "ServiceApp"))
+
+
 def find_executable(name):
     for path in os.environ.get("PATH", "").split(":"):
         full = os.path.join(path, name)

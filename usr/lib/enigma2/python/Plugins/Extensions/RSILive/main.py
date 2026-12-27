@@ -9,6 +9,8 @@ import subprocess
 import threading
 import time
 
+from twisted.internet import reactor
+
 from .player import RsiPlayer
 from .rsi_api import RSIApi
 from .helpers import load_skin, PLUGIN_PATH, find_executable
@@ -62,12 +64,20 @@ DRM_MESSAGE = (
 )
 
 
+PROGRAMME_LISTS = (
+    ("Trending", "trending"),
+    ("Latest Episodes", "latestEpisodes"),
+    ("Most Viewed", "mostClicked"),
+)
+
+
 class RsiMain(Screen):
     def __init__(self, session):
         self.session = session
         self.api = RSIApi()
         self.loading_thread = None
         self.stop_loading = False
+        self.load_id = 0
 
         self.nav_stack = []
         self.current_level = 0
@@ -90,6 +100,7 @@ class RsiMain(Screen):
 
     def stop_background_thread(self):
         self.stop_loading = True
+        self.load_id += 1
         if self.loading_thread and self.loading_thread.is_alive():
             self.loading_thread.join(timeout=1)
 
@@ -106,6 +117,9 @@ class RsiMain(Screen):
     def pop_level(self):
         """Pop to previous level"""
         if self.nav_stack:
+            # Results still loading belong to the level we are leaving
+            self.stop_loading = True
+            self.load_id += 1
             prev_list, prev_title = self.nav_stack.pop()
             self["list"].setList(prev_list)
             self["title"].setText(prev_title)
@@ -123,6 +137,7 @@ class RsiMain(Screen):
     def build_main_menu(self):
         """Main menu with categories"""
         categories = [
+            {"name": "🎬 RSI Programmes", "type": "category", "category": "programmes"},
             {"name": "📺 YouTube Channels", "type": "category", "category": "youtube"},
             {"name": "📡 Live TV", "type": "category", "category": "live"}
         ]
@@ -149,7 +164,15 @@ class RsiMain(Screen):
                 MessageBox.TYPE_INFO)
             return
 
+        if data.get("type") == "programmes":
+            self.show_programmes(title, data["kind"])
+            return
+
         stream_url = data.get('stream_url', '')
+
+        # Placeholder rows ("Loading...", "No videos found")
+        if not stream_url and not data.get("urn"):
+            return
 
         # If it's a YouTube channel (not a video), show video list
         if 'youtube.com/channel/' in stream_url or 'youtube.com/@' in stream_url:
@@ -178,7 +201,9 @@ class RsiMain(Screen):
         self.session.open(RsiPlayer, channel_list, current_index)
 
     def open_category(self, category_name):
-        if category_name == "youtube":
+        if category_name == "programmes":
+            self.show_programme_lists()
+        elif category_name == "youtube":
             self.show_youtube_channels()
         elif category_name == "live":
             self.show_live_channels()
@@ -223,6 +248,40 @@ class RsiMain(Screen):
         ]
         self.push_level(items, "Live TV")
         print(f"[RSILive] Loaded {len(items)} live channels")
+
+    def show_programme_lists(self):
+        items = [
+            (name, {'name': name, 'type': 'programmes', 'kind': kind})
+            for name, kind in PROGRAMME_LISTS
+        ]
+        self.push_level(items, "RSI Programmes")
+
+    def show_programmes(self, title, kind):
+        """Load a list of RSI programmes in background"""
+        self.push_level([("Loading programmes...", {})], title)
+        self.load_id += 1
+        thread = threading.Thread(
+            target=self._load_programmes_worker,
+            args=(kind, self.load_id)
+        )
+        thread.daemon = True
+        thread.start()
+
+    def _load_programmes_worker(self, kind, load_id):
+        try:
+            videos = self.api.get_programmes(
+                kind, lambda: load_id != self.load_id)
+            items = [(v["name"], v) for v in videos]
+            if not items:
+                items = [("No playable videos found", {})]
+        except Exception as e:
+            print(f"[RSILive] Programme list error: {e}")
+            items = [("RSI service not reachable", {})]
+        reactor.callFromThread(self._show_programmes_result, items, load_id)
+
+    def _show_programmes_result(self, items, load_id):
+        if load_id == self.load_id:
+            self["list"].setList(items)
 
     def show_channel_videos(self, channel_data):
         """Load videos from YouTube channel with background threading"""

@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/OwnerPlugins/RSILive">
-    <img src="https://img.shields.io/badge/Version-1.4-blue.svg" alt="Version">
+    <img src="https://img.shields.io/badge/Version-1.5-blue.svg" alt="Version">
   </a>
 
   <a href="https://www.enigma2.net">
@@ -34,7 +34,7 @@
   </a>
 </p>
 
-A comprehensive plugin for Enigma2-based receivers to watch videos from the RSI YouTube channels.
+A comprehensive plugin for Enigma2-based receivers to watch RSI programmes on demand and videos from the RSI YouTube channels.
 
 > **Note:** RSI La 1 and La 2 live TV cannot be played by this plugin. The official live streams are DRM protected and only available in Switzerland. Please use the official RSI app or [www.rsi.ch/play](https://www.rsi.ch/play).
 
@@ -43,6 +43,7 @@ A comprehensive plugin for Enigma2-based receivers to watch videos from the RSI 
 ## ✨ Features
 
 ### Core Features
+- **RSI Programmes**: Trending, latest and most viewed videos from RSI (only those without DRM and available in your country)
 - **YouTube Channel Browsing**: Browse and watch videos from RSI YouTube channels
 - **Live TV Info**: RSI La 1 and La 2 are listed, with a message explaining why they cannot be played (DRM)
 - **Background Video Loading**: Loads videos in batches (20 at a time) without blocking the UI
@@ -148,6 +149,7 @@ chmod +x /usr/bin/yt-dlp
 
 1. **Open the Plugin**: From the Extensions menu, select RSILive
 2. **Main Menu**: Choose between:
+   - 🎬 **RSI Programmes** - Trending, latest episodes and most viewed
    - 📺 **YouTube Channels** - Browse RSI YouTube channels
    - 📡 **Live TV** - Information about RSI La 1 and La 2 (not playable, DRM protected)
 3. **Select a Channel**: Navigate to a channel and press OK
@@ -190,7 +192,7 @@ chmod +x /usr/bin/yt-dlp
 ├── plugin.py                   # Plugin entry point
 ├── main.py                     # Main menu and navigation
 ├── player.py                   # Video player with infobar
-├── rsi_api.py                  # RSI live channel list
+├── rsi_api.py                  # RSI programme lists and stream resolver
 ├── youtube_helper.py           # YouTube stream resolver (yt-dlp)
 ├── helpers.py                  # Utility functions
 ├── data/
@@ -268,7 +270,7 @@ To customize the skin, edit the corresponding XML file.
 - **Stop Mechanism**: Thread stops on exit
 
 ### Playback Engine
-- **Service Type**: `5001` for HLS, `4097` for HTTP
+- **Service Type**: `5001` for HLS when ServiceApp is installed, otherwise `4097`
 - **User-Agent**: `Mozilla/5.0 (Windows NT 10.0; Win64; x64)`
 - **Service Reference**: `{type}:0:0:0:0:0:0:0:0:0:{url_encoded}:{name_encoded}`
 
@@ -317,7 +319,13 @@ Should return a video URL.
 
 ## 📝 Changelog
 
-### Unreleased
+### v1.5 (2026-12-27)
+- Added RSI Programmes: trending, latest episodes and most viewed (DRM protected and geoblocked videos are skipped)
+- HLS falls back to service type 4097 when ServiceApp is not installed
+- Fixed the player closing when zapping with CH+/CH-
+- Fixed video lists being replaced after leaving them while still loading
+
+### v1.4 (2026-12-27)
 - Live TV: removed the dead RSI La 1 and La 2 stream URLs
 - Live TV: show a message explaining the DRM protection instead of a black screen
 
@@ -367,6 +375,7 @@ Thanks! ❤️ 💞 💖 ❤️‍🔥 💗
 
 ## 🙏 Credits
 
+- **Programme data and videos**: RSI / SRG SSR
 - **Developer**: Lululla ([Belfagor2005](https://github.com/Belfagor2005))
 - **Original Concept**: TVGarden Plugin
 - **Kodi Addon Reference**: plugin.video.rsiplaytv
