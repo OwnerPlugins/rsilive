@@ -110,7 +110,8 @@ class RSIApi:
         if reason == "GEOBLOCK":
             raise RSIUnavailable("This video is only available in Switzerland")
         if reason:
-            raise RSIUnavailable("This video is not available ({})".format(reason))
+            raise RSIUnavailable(
+                "This video is not available ({})".format(reason))
 
         resources = chapter.get("resourceList") or []
         clear = [
@@ -123,7 +124,9 @@ class RSIApi:
                 raise RSIUnavailable("This video is DRM protected")
             raise RSIUnavailable("No playable stream found")
 
-        resource = next((r for r in clear if r.get("quality") == "HD"), clear[0])
+        resource = next(
+            (r for r in clear if r.get("quality") == "HD"),
+            clear[0])
         url = resource["url"]
         if segment and segment.get("markOut"):
             url = _set_query(url, [
