@@ -129,9 +129,7 @@ Ensure `yt-dlp` is installed:
 
 ```bash
 opkg install enigma2-plugin-extensions-ytdlpwrapper
-opkg install enigma2-plugin-extensions-ytdlwrapper
 opkg install python3-yt-dlp
-opkg install python3-youtube-dl
 ```
 
 If not available, install manually:

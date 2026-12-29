@@ -98,9 +98,7 @@ echo "  Installing yt-dlp dependencies..."
 echo "============================================================"
 
 install_pkg "python3-yt-dlp"
-install_pkg "python3-youtube-dl"
 install_pkg "enigma2-plugin-extensions-ytdlpwrapper"
-install_pkg "enigma2-plugin-extensions-ytdlwrapper"
 
 # ============================================================
 # INSTALL PYTHON DEPENDENCIES
