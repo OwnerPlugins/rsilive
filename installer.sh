@@ -1,8 +1,8 @@
 #!/bin/bash
 ## setup command=wget -q --no-check-certificate https://raw.githubusercontent.com/OwnerPlugins/rsilive/main/installer.sh -O - | /bin/bash
 
-version='1.7'
-changelog='Fixed flickering on OpenPLi; original pictures restored'
+version='1.8'
+changelog='- Popup when a new version is available'
 
 TMPPATH=/tmp/RSILive-install
 FILEPATH=/tmp/RSILive-main.tar.gz

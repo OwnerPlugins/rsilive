@@ -15,6 +15,7 @@ from .player import RsiPlayer
 from .rsi_api import RSIApi
 from .helpers import load_skin, PLUGIN_PATH, find_executable
 from . import __version__, paypal
+from .updater import UpdateNotifier
 
 """
 #############################################################
@@ -96,6 +97,7 @@ class RsiMain(Screen):
         self["author_label"] = Label(paypal())
 
         self.onLayoutFinish.append(self.build_main_menu)
+        self.onLayoutFinish.append(UpdateNotifier(self).start)
         self.onClose.append(self.stop_background_thread)
 
     def stop_background_thread(self):
