@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/OwnerPlugins/RSILive">
-    <img src="https://img.shields.io/badge/Version-1.8-blue.svg" alt="Version">
+    <img src="https://img.shields.io/badge/Version-1.9-blue.svg" alt="Version">
   </a>
 
   <a href="https://www.enigma2.net">

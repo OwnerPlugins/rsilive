@@ -1,8 +1,8 @@
 #!/bin/bash
 ## setup command=wget -q --no-check-certificate https://raw.githubusercontent.com/OwnerPlugins/rsilive/main/installer.sh -O - | /bin/bash
 
-version='1.8'
-changelog='- Popup when a new version is available'
+version='1.9'
+changelog='- Translations repaired: no more crashes in some languages\n- Plugin much smaller: damaged language files removed'
 
 TMPPATH=/tmp/RSILive-install
 FILEPATH=/tmp/RSILive-main.tar.gz
