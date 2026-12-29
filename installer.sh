@@ -1,8 +1,8 @@
 #!/bin/bash
 ## setup command=wget -q --no-check-certificate https://raw.githubusercontent.com/OwnerPlugins/rsilive/main/installer.sh -O - | /bin/bash
 
-version='1.5'
-changelog='\nAdd RSI Programmes\nFix zapping'
+version='1.6'
+changelog='Fixed flickering on OpenPLi: opaque backgrounds already in the right size'
 
 TMPPATH=/tmp/RSILive-install
 FILEPATH=/tmp/RSILive-main.tar.gz
